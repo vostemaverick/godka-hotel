@@ -29,8 +29,6 @@
   "priceRange":"KES 2,000+"
 }
 </script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,700;12..96,800&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap" rel="stylesheet">
 <style>
 :root{
   box-sizing:border-box;
@@ -64,6 +62,7 @@ nav ul{display:flex;gap:1.25rem;list-style:none;margin:0;padding:0;font:500 .95r
 nav ul a{text-decoration:none;opacity:.85}
 nav ul a:hover{opacity:1;text-decoration:underline}
 .call{background:var(--marigold);color:#1a1405;font:700 .95rem var(--fd);padding:.5rem .9rem;border-radius:2px;text-decoration:none;white-space:nowrap}
+.owner-toggle{border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:700 .95rem var(--fd);padding:.5rem .8rem;border-radius:2px;cursor:pointer}
 @media (max-width:760px){nav ul{display:none}}
 
 /* hero */
@@ -108,6 +107,35 @@ section h2{font-size:clamp(2rem,5vw,3.2rem);margin-bottom:1.25rem}
 .price{font:800 1.5rem var(--fd);letter-spacing:-.02em}
 .price small{font:500 .9rem var(--fd);color:var(--muted)}
 .note{font-size:.95rem;color:var(--muted);margin-top:1.25rem}
+.owner-panel{display:none;margin-top:1.5rem}
+.owner-panel.show{display:block}
+.owner-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(16rem,.8fr);gap:1.25rem}
+.owner-form{display:grid;grid-template-columns:1fr 1fr;gap:1rem;background:var(--card);border:1px solid var(--line);padding:1.25rem}
+.owner-form label:last-of-type{grid-column:1/-1}
+.owner-actions{display:flex;gap:.75rem;align-items:end}
+.owner-actions .btn{margin:0}
+.privacy-copy{font-size:.98rem;color:var(--muted)}
+.privacy-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.25rem;margin-top:1.5rem}
+.privacy-card{background:var(--card);border:1px solid var(--line);padding:1.25rem}
+.privacy-card h3{font-size:1.25rem;margin-bottom:.5rem}
+.privacy-card p{font-size:.98rem;margin:0;color:var(--muted)}
+.cookie-banner{position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:20;max-width:68rem;margin:0 auto;background:var(--forest);color:#fff;border:1px solid #6b8178;padding:1rem;box-shadow:0 .5rem 2rem rgba(0,0,0,.25);display:none}
+.cookie-banner.show{display:block}
+.cookie-banner p{margin:0 0 .75rem;max-width:none;font-size:.95rem}
+.cookie-actions{display:flex;flex-wrap:wrap;gap:.75rem}
+.cookie-actions .btn{padding:.65rem 1rem}
+.map-placeholder{width:100%;min-height:22rem;border:1px solid var(--line);background:var(--mist);display:grid;place-items:center;text-align:center;padding:1.5rem}
+.map-placeholder p{margin:.5rem auto 1rem}
+@media (max-width:760px){.privacy-grid{grid-template-columns:1fr}}
+.inventory{background:var(--card);border:1px solid var(--line);padding:1.25rem}
+.inventory h3{font-size:1.25rem;margin-bottom:.75rem}
+.inventory-list{display:grid;gap:.75rem}
+.inventory-item{display:flex;justify-content:space-between;gap:.75rem;align-items:center;border-top:1px solid var(--line);padding-top:.75rem}
+.inventory-item:first-child{border-top:0;padding-top:0}
+.inventory-item span{display:block}
+.inventory-item small{color:var(--muted)}
+.remove-room{border:1px solid var(--brick);background:transparent;color:var(--brick);font:700 .85rem var(--fd);padding:.45rem .65rem;cursor:pointer}
+@media (max-width:760px){.owner-layout,.owner-form{grid-template-columns:1fr}.owner-form label:last-of-type{grid-column:auto}}
 
 /* dine */
 .cols{display:grid;grid-template-columns:repeat(2,1fr);gap:1.25rem;margin-top:1.75rem}
@@ -182,7 +210,9 @@ footer b{font-family:var(--fd);color:#fff}
       <li><a href="#rooms">Rooms</a></li>
       <li><a href="#dine">Dining and events</a></li>
       <li><a href="#find">Find us</a></li>
+      <li><a href="#privacy">Privacy</a></li>
     </ul>
+    <button class="owner-toggle" id="owner-toggle" type="button" aria-expanded="false" aria-controls="owner-panel">Owner panel</button>
     <a class="call" href="tel:+254752762382">Call 0752 762382</a>
   </div>
 </nav>
@@ -267,7 +297,7 @@ footer b{font-family:var(--fd);color:#fff}
   <div class="wrap">
     <h2>Rooms</h2>
     <p>Pick the room that fits your trip. Call to confirm today's rate and what is free.</p>
-    <div class="rooms">
+    <div class="rooms" id="room-list">
       <article class="room">
         <div class="top"><img src="unnamed (12).webp" alt="Decorated single room at Godka Hotel"></div>
         <div class="body"><h3>Single room</h3><p>One bed, private bathroom and a desk. Good for one traveller or a work trip.</p><div class="price">KES 2,000 <small>from, per night</small></div></div>
@@ -282,6 +312,25 @@ footer b{font-family:var(--fd);color:#fff}
       </article>
     </div>
     <p class="note">Rooms start around KES 2,000 per night. Other rates are confirmed by phone.</p>
+
+    <div class="owner-panel" id="owner-panel" aria-label="Owner room inventory">
+      <div class="owner-layout">
+        <form class="owner-form" id="room-form">
+          <label>Room name<input id="room-name" required placeholder="e.g. Deluxe room"></label>
+          <label>Price per night (KES)<input id="room-price" type="number" min="1" required placeholder="2500"></label>
+          <label>Available rooms<input id="room-quantity" type="number" min="1" value="1" required></label>
+          <label>Description<input id="room-description" required placeholder="Bed type and room facilities"></label>
+          <label>Photo (optional)<input id="room-photo" type="file" accept="image/*"></label>
+          <div class="owner-actions">
+            <button class="btn fill" type="submit">Add available room</button>
+          </div>
+        </form>
+        <aside class="inventory">
+          <h3>Owner-added rooms</h3>
+          <div class="inventory-list" id="inventory-list"></div>
+        </aside>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -324,6 +373,7 @@ footer b{font-family:var(--fd);color:#fff}
         <label>Room<select id="r"><option>Single room</option><option>Double room</option><option>Family room</option><option>Events hall enquiry</option></select></label>
         <label>Guests<input id="g" type="number" min="1" value="1"></label>
       </div>
+      <label><input id="booking-consent" type="checkbox" required> I consent to this name, room, guest count and stay dates being used to prepare a WhatsApp booking enquiry.</label>
       <div class="err" id="e" role="alert"></div>
       <button class="btn fill" type="submit">Prepare booking request</button>
       <div class="msg" id="m" role="status"></div>
@@ -371,7 +421,38 @@ footer b{font-family:var(--fd);color:#fff}
       </ul>
       <a class="btn fill" href="https://www.google.com/maps/search/?api=1&query=Godka+Hotel+Chuka" target="_blank" rel="noopener">Open in Google Maps</a>
     </div>
-    <iframe class="map" title="Map showing Godka Hotel in Chuka" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Godka+Hotel+Chuka&output=embed"></iframe>
+    <div class="map-placeholder" id="map-placeholder">
+      <div>
+        <h3>Google Maps</h3>
+        <p>Load the map only if you consent to sharing page and device data with Google.</p>
+        <button class="btn fill" id="load-map" type="button">Load Google Maps</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="privacy" class="alt">
+  <div class="wrap">
+    <h2>Privacy and cookies</h2>
+    <p class="privacy-copy">This policy explains how the Godka Hotel website handles information. Last updated: 22 December 2026.</p>
+    <div class="privacy-grid">
+      <article class="privacy-card">
+        <h3>Privacy policy</h3>
+        <p>Booking details entered in this website are used only to prepare a WhatsApp request. They are sent when you choose “Send request on WhatsApp” and are then handled by WhatsApp/Meta according to its privacy terms. Do not include sensitive information. Owner room inventory is stored on the hotel server; consent choices are stored only in this browser.</p>
+      </article>
+      <article class="privacy-card">
+        <h3>Cookies policy</h3>
+        <p>This website does not set advertising or analytics cookies. It uses browser local storage only to remember your consent choice. Owner-added room inventory is stored on the hotel server. Google Maps loads only after you consent. You can clear the consent record through your browser settings.</p>
+      </article>
+      <article class="privacy-card">
+        <h3>Third-party services</h3>
+        <p>WhatsApp, Google Maps, telephone, email, Facebook and Google Maps links may process technical information such as your IP address when used. Your explicit use of a link or map is required where optional third-party loading is involved.</p>
+      </article>
+      <article class="privacy-card">
+        <h3>Your choices</h3>
+        <p>You may reject optional features, clear local browser data, avoid submitting booking details, or contact the hotel directly by phone or email. For privacy questions, use <a href="mailto:godkahotel@gmail.com">godkahotel@gmail.com</a>.</p>
+      </article>
+    </div>
   </div>
 </section>
 
@@ -380,12 +461,218 @@ footer b{font-family:var(--fd);color:#fff}
 <footer>
   <div class="wrap">
     <span><b>Godka Hotel</b> · Chuka, Tharaka-Nithi County</span>
-    <span>Call <a href="tel:+254752762382">0752 762382</a> · <a href="mailto:godkahotel@gmail.com">Email</a></span>
+    <span>Call <a href="tel:+254752762382">0752 762382</a> · <a href="mailto:godkahotel@gmail.com">Email</a> · <a href="#privacy">Privacy and cookies</a></span>
   </div>
 </footer>
 
+<div class="cookie-banner" id="cookie-banner" role="dialog" aria-label="Cookie and privacy choices" aria-describedby="cookie-text">
+  <p id="cookie-text">This website uses browser local storage for owner room inventory and to remember your consent choice. It does not use advertising or analytics cookies.</p>
+  <div class="cookie-actions">
+    <button class="btn fill" id="accept-cookies" type="button">Accept essential features</button>
+    <button class="btn ghost" id="reject-cookies" type="button">Reject optional features</button>
+    <a class="btn ghost" href="#privacy">Privacy and cookies</a>
+  </div>
+</div>
+
 <script>
 (function(){
+  var cookieKey='godkaPrivacyChoice';
+  var cookieBanner=document.getElementById('cookie-banner');
+  var privacyChoice=localStorage.getItem(cookieKey);
+  if(!privacyChoice) cookieBanner.classList.add('show');
+
+  function setPrivacyChoice(choice){
+    try{localStorage.setItem(cookieKey,choice);}catch(error){}
+    cookieBanner.classList.remove('show');
+  }
+  document.getElementById('accept-cookies').addEventListener('click',function(){setPrivacyChoice('essential');});
+  document.getElementById('reject-cookies').addEventListener('click',function(){setPrivacyChoice('rejected');});
+
+  document.getElementById('load-map').addEventListener('click',function(){
+    var choice=localStorage.getItem(cookieKey);
+    if(choice!=='essential'){
+      cookieBanner.classList.add('show');
+      cookieBanner.scrollIntoView({behavior:'smooth',block:'end'});
+      return;
+    }
+    var placeholder=document.getElementById('map-placeholder');
+    var iframe=document.createElement('iframe');
+    iframe.className='map';
+    iframe.title='Map showing Godka Hotel in Chuka';
+    iframe.loading='lazy';
+    iframe.referrerPolicy='no-referrer-when-downgrade';
+    iframe.src='https://www.google.com/maps?q=Godka+Hotel+Chuka&output=embed';
+    placeholder.replaceWith(iframe);
+  });
+
+  var ownerToggle=document.getElementById('owner-toggle');
+  var ownerPanel=document.getElementById('owner-panel');
+  var roomForm=document.getElementById('room-form');
+  var roomList=document.getElementById('room-list');
+  var inventoryList=document.getElementById('inventory-list');
+  var roomSelect=document.getElementById('r');
+  var ownerAuthorized=false;
+  var ownerAuthHeader='';
+
+  ownerToggle.addEventListener('click',function(){
+    if(!ownerAuthorized){
+      var auth='Basic '+btoa(prompt('Owner name:')+':'+prompt('Owner password:'));
+      fetch('/api/owner/status',{headers:{'Authorization':auth},cache:'no-store'})
+        .then(function(response){if(!response.ok) throw new Error('Owner authentication failed');ownerAuthHeader=auth;ownerAuthorized=true;})
+        .catch(function(){alert('Owner authentication failed. Configure and use the hotel owner credentials.');})
+        .then(function(){
+          if(ownerAuthorized){
+            var open=!ownerPanel.classList.contains('show');
+            ownerPanel.classList.toggle('show',open);
+            ownerToggle.setAttribute('aria-expanded',String(open));
+          }
+        });
+      return;
+    }
+    var open=!ownerPanel.classList.contains('show');
+    ownerPanel.classList.toggle('show',open);
+    ownerToggle.setAttribute('aria-expanded',String(open));
+  });
+
+  function loadRooms(){return window.godkaRooms||[];}
+
+  function formatPrice(price){
+    return 'KES '+Number(price).toLocaleString('en-KE');
+  }
+
+  function syncBookingOptions(){
+    var options=['Single room','Double room','Family room','Events hall enquiry'];
+    loadRooms().forEach(function(room){
+      if(room.quantity>0) options.push(room.name);
+    });
+    roomSelect.textContent='';
+    options.forEach(function(name){
+      var option=document.createElement('option');
+      option.textContent=name;
+      roomSelect.appendChild(option);
+    });
+  }
+
+  function removeRoom(id){
+    fetch('/api/rooms/'+encodeURIComponent(id),{method:'DELETE',headers:{'Authorization':ownerAuthHeader},cache:'no-store'})
+      .then(function(response){
+        if(!response.ok) throw new Error('Room could not be removed');
+        fetchRooms();
+      })
+      .catch(function(){alert('Room could not be removed. Check owner credentials and try again.');});
+  }
+
+  function renderRooms(){
+    var rooms=loadRooms();
+    roomList.querySelectorAll('.owner-added-room').forEach(function(card){card.remove()});
+    inventoryList.textContent='';
+
+    rooms.forEach(function(room){
+      var card=document.createElement('article');
+      card.className='room owner-added-room';
+      var top=document.createElement('div');
+      top.className='top';
+      if(room.photo){
+        var photo=document.createElement('img');
+        photo.src=room.photo;
+        photo.alt=room.name+' at Godka Hotel';
+        top.appendChild(photo);
+      }
+      var body=document.createElement('div');
+      body.className='body';
+      var title=document.createElement('h3');
+      title.textContent=room.name;
+      var description=document.createElement('p');
+      description.textContent=room.description+' Available: '+room.quantity;
+      var price=document.createElement('div');
+      price.className='price';
+      price.appendChild(document.createTextNode(formatPrice(room.price)+' '));
+      var period=document.createElement('small');
+      period.textContent='per night';
+      price.appendChild(period);
+      body.appendChild(title); body.appendChild(description); body.appendChild(price);
+      card.appendChild(top); card.appendChild(body);
+      roomList.appendChild(card);
+
+      var item=document.createElement('div');
+      item.className='inventory-item';
+      var details=document.createElement('div');
+      var name=document.createElement('b');
+      name.textContent=room.name;
+      var meta=document.createElement('small');
+      meta.textContent=formatPrice(room.price)+' · '+room.quantity+' available';
+      details.appendChild(name); details.appendChild(meta);
+      var remove=document.createElement('button');
+      remove.type='button';
+      remove.className='remove-room';
+      remove.textContent='Remove';
+      remove.addEventListener('click',function(){removeRoom(room.id)});
+      item.appendChild(details); item.appendChild(remove);
+      inventoryList.appendChild(item);
+    });
+    syncBookingOptions();
+  }
+
+  function fetchRooms(){
+    fetch('/api/rooms',{cache:'no-store'})
+      .then(function(response){if(!response.ok) throw new Error('Could not load rooms');return response.json();})
+      .then(function(rooms){window.godkaRooms=rooms;renderRooms();})
+      .catch(function(){window.godkaRooms=[];renderRooms();});
+  }
+
+  roomForm.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var name=document.getElementById('room-name').value.trim();
+    var price=Number(document.getElementById('room-price').value);
+    var quantity=Number(document.getElementById('room-quantity').value);
+    var description=document.getElementById('room-description').value.trim();
+    var photoFile=document.getElementById('room-photo').files[0];
+    if(!name||!description||price<1||quantity<1) return;
+    if(photoFile){
+      var allowedTypes=['image/jpeg','image/png','image/webp'];
+      if(allowedTypes.indexOf(photoFile.type)===-1){
+        alert('Choose a JPG, PNG or WebP image.');
+        return;
+      }
+      if(photoFile.size>2*1024*1024){
+        alert('The photo must be smaller than 2 MB.');
+        return;
+      }
+    }
+
+    function addRoom(photo){
+      var room={
+        name:name,
+        price:price,
+        quantity:quantity,
+        description:description,
+        photo:photo||''
+      };
+      fetch('/api/rooms',{
+        method:'POST',
+        headers:{'Content-Type':'application/json','Authorization':ownerAuthHeader},
+        body:JSON.stringify(room),
+        cache:'no-store'
+      }).then(function(response){
+        if(!response.ok) throw new Error('Room could not be saved');
+        roomForm.reset();
+        document.getElementById('room-quantity').value='1';
+        fetchRooms();
+        roomList.scrollIntoView({behavior:'smooth',block:'start'});
+      }).catch(function(){alert('Room could not be saved. Check owner credentials and try again.');});
+    }
+
+    if(photoFile){
+      var reader=new FileReader();
+      reader.onload=function(){addRoom(reader.result)};
+      reader.readAsDataURL(photoFile);
+    }else{
+      addRoom('');
+    }
+  });
+
+  fetchRooms();
+
   var f=document.getElementById('f'), e=document.getElementById('e'), m=document.getElementById('m');
   var t=new Date().toISOString().slice(0,10);
   document.getElementById('a').min=t; document.getElementById('b').min=t;
@@ -395,6 +682,7 @@ footer b{font-family:var(--fd);color:#fff}
     if(!n){e.textContent='Enter your name.';return}
     if(!a||!b){e.textContent='Choose check-in and check-out dates.';return}
     if(b<=a){e.textContent='Check-out must be after check-in.';return}
+    if(!document.getElementById('booking-consent').checked){e.textContent='Confirm that you consent to sharing the booking details.';return}
     var nights=Math.round((new Date(b)-new Date(a))/864e5);
     var r=document.getElementById('r').value, g=document.getElementById('g').value;
     var summary='Hello Godka Hotel, I would like to make a booking request.\nName: '+n+'\nRoom: '+r+'\nGuests: '+g+'\nCheck-in: '+a+'\nCheck-out: '+b+'\nDuration: '+nights+' night'+(nights>1?'s':'');
