@@ -1,10 +1,10 @@
 {
   "name": "godka-hotel",
-  "version": "1.0.0",
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "check": "node --check server.js && node --check hotel-db.js"
+    "check": "node --check server.js && node --check hotel-db.js",
+    "dev": "node server.js"
   },
   "dependencies": {
     "@simplewebauthn/server": "^14.2.1",
