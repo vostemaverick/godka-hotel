@@ -34,17 +34,17 @@
   box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px);
   padding-bottom:env(safe-area-inset-bottom,0px);
-  --forest:#12332b; --forest2:#1d4a3e; --mist:#e6ece8; --paper:#f4f7f5; --ink:#15231e; --muted:#51635b;
-  --brick:#8f3a26; --marigold:#e3a826; --line:#c9d4ce; --card:#ffffff;
+  --forest:#10233f; --forest2:#1c3859; --mist:#f4eddf; --paper:#fffaf1; --ink:#10233f; --muted:#746858;
+  --brick:#b76e79; --marigold:#b76e79; --rose:#b76e79; --line:#dccfb8; --card:#fffdf8;
   --fd:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif; --fb:"Newsreader",Georgia,"Times New Roman",serif;
   color-scheme:light;
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --paper:#0e1a16; --mist:#13241e; --ink:#e7efe9; --muted:#9db0a6; --line:#294036; --card:#172b24; --brick:#d9795f; color-scheme:dark;
+    --paper:#111a28; --mist:#17243a; --ink:#fffaf1; --muted:#d2c8b6; --line:#5b6680; --card:#1b2a43; --brick:#d89aa4; --forest:#08182d; --forest2:#1c3859; color-scheme:dark;
   }
 }
-:root[data-theme="dark"]{--paper:#0e1a16; --mist:#13241e; --ink:#e7efe9; --muted:#9db0a6; --line:#294036; --card:#172b24; --brick:#d9795f; color-scheme:dark;}
+:root[data-theme="dark"]{--paper:#111a28; --mist:#17243a; --ink:#fffaf1; --muted:#d2c8b6; --line:#5b6680; --card:#1b2a43; --brick:#d89aa4; --forest:#08182d; --forest2:#1c3859; color-scheme:dark;}
 html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
 *,*::before,*::after{box-sizing:inherit}
 body{margin:0;background:var(--paper);color:var(--ink);font:400 1.125rem/1.65 var(--fb)}
@@ -66,8 +66,8 @@ nav ul a:hover{opacity:1;text-decoration:underline}
 @media (max-width:760px){nav ul{display:none}}
 
 /* hero */
-.hero{background:linear-gradient(180deg,#0d2620 0%,#1d4a3e 62%,#2b6252 100%);color:#fff;position:relative;overflow:hidden}
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(13,38,32,.94) 0%,rgba(13,38,32,.82) 48%,rgba(13,38,32,.18) 100%),url("unnamed (10).webp") center 36%/cover no-repeat;z-index:0}
+.hero{background:linear-gradient(180deg,#08182d 0%,#10233f 62%,#1c3859 100%);color:#fffaf1;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(8,24,45,.94) 0%,rgba(16,35,63,.82) 48%,rgba(16,35,63,.18) 100%),url("unnamed (10).webp") center 36%/cover no-repeat;z-index:0}
 .hero .wrap{padding-top:4rem;padding-bottom:13rem;position:relative;z-index:2}
 .hero small{font:500 1.05rem var(--fd);opacity:.85;display:block;margin-bottom:1rem}
 .hero h1{font-size:clamp(3.6rem,15vw,10.5rem);font-weight:800;letter-spacing:-.045em;line-height:.88}
@@ -75,8 +75,8 @@ nav ul a:hover{opacity:1;text-decoration:underline}
 .hero p{font-size:1.25rem;margin-top:1.5rem;max-width:34ch;opacity:.92}
 .hero .cta{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1.75rem}
 .btn{font:700 1rem var(--fd);padding:.85rem 1.4rem;border-radius:2px;text-decoration:none;border:2px solid var(--marigold);display:inline-block;cursor:pointer}
-.btn.fill{background:var(--marigold);color:#1a1405}
-.btn.ghost{color:#fff;background:transparent}
+.btn.fill{background:var(--rose);color:#fffaf1;border-color:var(--rose)}
+.btn.ghost{color:var(--ink);background:transparent;border-color:var(--rose)}
 .sun{position:absolute;right:12%;top:3.5rem;width:clamp(5rem,14vw,9rem);aspect-ratio:1;border-radius:50%;background:var(--marigold);opacity:.95;z-index:1}
 .ridge{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:auto;z-index:1;display:block}
 
@@ -109,6 +109,26 @@ section h2{font-size:clamp(2rem,5vw,3.2rem);margin-bottom:1.25rem}
 .note{font-size:.95rem;color:var(--muted);margin-top:1.25rem}
 .owner-panel{display:none;margin-top:1.5rem}
 .owner-panel.show{display:block}
+.owner-login{max-width:28rem;background:var(--card);border:1px solid var(--line);padding:1.25rem;margin-bottom:1.25rem}
+.owner-login h3{font-size:1.25rem;margin-bottom:.75rem}
+.owner-login-fields{display:grid;gap:.75rem}
+.owner-login-error{color:var(--brick);font:700 .9rem var(--fd);min-height:1.2em}
+.security-actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:.75rem}
+.owner-admin[hidden]{display:none}
+.admin-dashboard[hidden]{display:none}
+.admin-dashboard{padding:3.5rem 0}
+.admin-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin:1.25rem 0 2rem}
+.admin-stat{background:var(--card);border:1px solid var(--line);padding:1.25rem}
+.admin-stat b{display:block;font:800 1.8rem var(--fd)}
+.admin-stat span{color:var(--muted);font:500 .9rem var(--fd)}
+.admin-tools{display:grid;grid-template-columns:repeat(2,1fr);gap:1.25rem}
+.admin-tool{background:var(--card);border:1px solid var(--line);padding:1.25rem}
+.admin-tool h3{margin-bottom:.75rem}
+.admin-table-wrap{overflow-x:auto}
+.admin-table{width:100%;border-collapse:collapse;font-size:.95rem}
+.admin-table th,.admin-table td{border-bottom:1px solid var(--line);padding:.6rem;text-align:left;white-space:nowrap}
+.admin-tool form{padding:0;border:0;background:transparent}
+@media (max-width:760px){.admin-grid{grid-template-columns:repeat(2,1fr)}.admin-tools{grid-template-columns:1fr}}
 .owner-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(16rem,.8fr);gap:1.25rem}
 .owner-form{display:grid;grid-template-columns:1fr 1fr;gap:1rem;background:var(--card);border:1px solid var(--line);padding:1.25rem}
 .owner-form label:last-of-type{grid-column:1/-1}
@@ -119,7 +139,7 @@ section h2{font-size:clamp(2rem,5vw,3.2rem);margin-bottom:1.25rem}
 .privacy-card{background:var(--card);border:1px solid var(--line);padding:1.25rem}
 .privacy-card h3{font-size:1.25rem;margin-bottom:.5rem}
 .privacy-card p{font-size:.98rem;margin:0;color:var(--muted)}
-.cookie-banner{position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:20;max-width:68rem;margin:0 auto;background:var(--forest);color:#fff;border:1px solid #6b8178;padding:1rem;box-shadow:0 .5rem 2rem rgba(0,0,0,.25);display:none}
+.cookie-banner{position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:20;max-width:68rem;margin:0 auto;background:var(--forest);color:#fffaf1;border:1px solid var(--rose);padding:1rem;box-shadow:0 .5rem 2rem rgba(8,24,45,.25);display:none}
 .cookie-banner.show{display:block}
 .cookie-banner p{margin:0 0 .75rem;max-width:none;font-size:.95rem}
 .cookie-actions{display:flex;flex-wrap:wrap;gap:.75rem}
@@ -171,7 +191,7 @@ summary{cursor:pointer;font:700 1.05rem var(--fd);padding:1.1rem 0}
 details p{color:var(--muted);padding:0 0 1.1rem}
 
 .map{width:100%;height:22rem;border:1px solid var(--line);background:var(--line)}
-.wa-float{position:fixed;right:1.25rem;bottom:1.25rem;z-index:10;background:#25d366;color:#071a0d;width:3.6rem;height:3.6rem;border-radius:50%;display:grid;place-items:center;text-decoration:none;font:800 1.15rem var(--fd);box-shadow:0 .35rem 1.25rem rgba(0,0,0,.22)}
+.wa-float{position:fixed;right:1.25rem;bottom:1.25rem;z-index:10;background:var(--rose);color:#fffaf1;width:3.6rem;height:3.6rem;border-radius:50%;display:grid;place-items:center;text-decoration:none;font:800 1.15rem var(--fd);box-shadow:0 .35rem 1.25rem rgba(8,24,45,.22)}
 .wa-float:hover{transform:translateY(-2px)}
 
 /* gallery */
@@ -212,7 +232,7 @@ footer b{font-family:var(--fd);color:#fff}
       <li><a href="#find">Find us</a></li>
       <li><a href="#privacy">Privacy</a></li>
     </ul>
-    <button class="owner-toggle" id="owner-toggle" type="button" aria-expanded="false" aria-controls="owner-panel">Owner panel</button>
+    <button class="owner-toggle" id="owner-toggle" type="button" aria-expanded="false" aria-controls="owner-panel">Admin</button>
     <a class="call" href="tel:+254752762382">Call 0752 762382</a>
   </div>
 </nav>
@@ -231,8 +251,8 @@ footer b{font-family:var(--fd);color:#fff}
     </div>
   </div>
   <svg class="ridge" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 120 C150 60 250 110 380 80 C520 45 600 100 740 70 C880 40 1000 95 1200 55 L1200 200 L0 200Z" fill="#163d33"/>
-    <path d="M0 150 C120 115 260 160 420 130 C580 100 700 150 860 125 C1010 100 1100 135 1200 118 L1200 200 L0 200Z" fill="#0f2c25"/>
+    <path d="M0 120 C150 60 250 110 380 80 C520 45 600 100 740 70 C880 40 1000 95 1200 55 L1200 200 L0 200Z" fill="#1c3859"/>
+    <path d="M0 150 C120 115 260 160 420 130 C580 100 700 150 860 125 C1010 100 1100 135 1200 118 L1200 200 L0 200Z" fill="#10233f"/>
     <path d="M0 185 C200 165 330 190 520 175 C740 158 900 190 1200 170 L1200 200 L0 200Z" fill="var(--paper)"/>
   </svg>
 </header>
@@ -313,23 +333,134 @@ footer b{font-family:var(--fd);color:#fff}
     </div>
     <p class="note">Rooms start around KES 2,000 per night. Other rates are confirmed by phone.</p>
 
-    <div class="owner-panel" id="owner-panel" aria-label="Owner room inventory">
+    <div class="owner-panel" id="owner-panel" aria-label="Admin room inventory">
+      <form class="owner-login" id="owner-login">
+        <h3>Admin sign-in</h3>
+        <div class="owner-login-fields">
+          <label>Admin name<input id="owner-user" autocomplete="username" required></label>
+          <label>Password<input id="owner-password" type="password" autocomplete="current-password" required></label>
+          <div class="owner-login-error" id="owner-login-error" role="alert"></div>
+          <div class="owner-login-error" id="server-status" role="status"></div>
+          <button class="btn fill" type="submit">Sign in securely</button>
+          <button class="btn ghost" id="passkey-login" type="button">Sign in with biometric/passkey</button>
+          <button class="btn ghost" id="forgot-password" type="button">Forgot password</button>
+        </div>
+      </form>
+      <div class="owner-admin" id="owner-admin" hidden>
       <div class="owner-layout">
         <form class="owner-form" id="room-form">
-          <label>Room name<input id="room-name" required placeholder="e.g. Deluxe room"></label>
-          <label>Price per night (KES)<input id="room-price" type="number" min="1" required placeholder="2500"></label>
-          <label>Available rooms<input id="room-quantity" type="number" min="1" value="1" required></label>
-          <label>Description<input id="room-description" required placeholder="Bed type and room facilities"></label>
-          <label>Photo (optional)<input id="room-photo" type="file" accept="image/*"></label>
+          <label>Room number<input id="room-name" required placeholder="e.g. 101"></label>
+          <label>Room type<select id="room-type"><option value="1">Single room</option><option value="2">Double room</option><option value="3">Family room</option></select></label>
+          <label>Floor<input id="room-floor" placeholder="Ground floor"></label>
+          <label>Status<select id="room-status"><option>available</option><option>reserved</option><option>occupied</option><option>cleaning</option><option>maintenance</option><option>out_of_service</option></select></label>
+          <label>Description<input id="room-description" placeholder="Notes or amenities"></label>
           <div class="owner-actions">
             <button class="btn fill" type="submit">Add available room</button>
+            <button class="btn ghost" id="owner-logout" type="button">Sign out</button>
           </div>
         </form>
         <aside class="inventory">
-          <h3>Owner-added rooms</h3>
+          <h3>Admin-added rooms</h3>
           <div class="inventory-list" id="inventory-list"></div>
         </aside>
       </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="admin-dashboard" id="admin-dashboard" hidden>
+  <div class="wrap">
+    <h2>Hotel management dashboard</h2>
+    <div class="admin-grid">
+      <div class="admin-stat"><b id="stat-total">0</b><span>Total rooms</span></div>
+      <div class="admin-stat"><b id="stat-occupied">0</b><span>Occupied</span></div>
+      <div class="admin-stat"><b id="stat-reservations">0</b><span>Reservations</span></div>
+    </div>
+    <div class="admin-tools">
+      <article class="admin-tool">
+        <h3>New reservation</h3>
+        <form id="reservation-form">
+          <label>Guest name<input id="reservation-name" required></label>
+          <div class="row">
+            <label>Phone<input id="reservation-phone"></label>
+            <label>Email<input id="reservation-email" type="email"></label>
+          </div>
+          <div class="row">
+            <label>ID number<input id="reservation-id"></label>
+            <label>Address<input id="reservation-address"></label>
+          </div>
+          <div class="row">
+            <label>Room<select id="reservation-room"></select></label>
+            <label>Booking source<select id="reservation-source"><option>direct</option><option>phone</option><option>website</option></select></label>
+          </div>
+          <div class="row">
+            <label>Check-in<input id="reservation-in" type="date" required></label>
+            <label>Check-out<input id="reservation-out" type="date" required></label>
+          </div>
+          <div class="row">
+            <label>Adults<input id="reservation-adults" type="number" min="1" value="1"></label>
+            <label>Children<input id="reservation-children" type="number" min="0" value="0"></label>
+          </div>
+          <button class="btn fill" type="submit">Create reservation</button>
+        </form>
+      </article>
+      <article class="admin-tool">
+        <h3>Reservations</h3>
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Reference</th><th>Guest</th><th>Room</th><th>Dates</th><th>Status</th><th>Action</th></tr></thead><tbody id="reservation-list"></tbody></table></div>
+      </article>
+      <article class="admin-tool">
+        <h3>Housekeeping</h3>
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Room</th><th>Task status</th><th>Inspection</th><th>Assign</th></tr></thead><tbody id="housekeeping-list"></tbody></table></div>
+      </article>
+      <article class="admin-tool">
+        <h3>Maintenance</h3>
+        <form id="maintenance-form">
+          <label>Issue title<input id="maintenance-title" required></label>
+          <div class="row">
+            <label>Room<select id="maintenance-room"></select></label>
+            <label>Priority<select id="maintenance-priority"><option>normal</option><option>high</option><option>urgent</option></select></label>
+          </div>
+          <label>Details<input id="maintenance-description"></label>
+          <button class="btn fill" type="submit">Create ticket</button>
+        </form>
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Room</th><th>Issue</th><th>Status</th><th>Action</th></tr></thead><tbody id="maintenance-list"></tbody></table></div>
+      </article>
+      <article class="admin-tool">
+        <h3>Reports and audit</h3>
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Time</th><th>Actor</th><th>Action</th><th>Details</th></tr></thead><tbody id="audit-list"></tbody></table></div>
+        <p><a class="btn ghost" href="/api/admin/export/reservations">Export reservations</a> <a class="btn ghost" href="/api/admin/export/guests">Export guests</a> <a class="btn ghost" href="/api/admin/export/rooms">Export rooms</a></p>
+        <p><a class="btn fill" href="/api/admin/backup">Download database backup</a></p>
+      </article>
+      <article class="admin-tool">
+        <h3>Staff and roles</h3>
+        <form id="staff-form">
+          <label>Name<input id="staff-name" required></label>
+          <div class="row">
+            <label>Username<input id="staff-username" required></label>
+            <label>Role<select id="staff-role"><option>reception</option><option>housekeeping</option><option>accounting</option><option>admin</option></select></label>
+          </div>
+          <button class="btn fill" type="submit">Add staff record</button>
+        </form>
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th>Action</th></tr></thead><tbody id="staff-list"></tbody></table></div>
+      </article>
+      <article class="admin-tool">
+        <h3>Notification templates</h3>
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Name</th><th>Channel</th><th>Edit</th></tr></thead><tbody id="template-list"></tbody></table></div>
+      </article>
+      <article class="admin-tool">
+        <h3>Password and passkeys</h3>
+        <form id="password-change-form">
+          <label>Current password<input id="current-password" type="password" autocomplete="current-password" required></label>
+          <label>New password (16+ characters)<input id="new-password" type="password" autocomplete="new-password" minlength="16" required></label>
+          <button class="btn fill" type="submit">Change password</button>
+        </form>
+        <div class="security-actions">
+          <button class="btn ghost" id="generate-recovery" type="button">Generate recovery code</button>
+          <button class="btn fill" id="add-passkey" type="button">Add biometric/passkey</button>
+        </div>
+        <div class="admin-table-wrap"><table class="admin-table"><thead><tr><th>Passkey</th><th>Added</th><th>Action</th></tr></thead><tbody id="passkey-list"></tbody></table></div>
+      </article>
     </div>
   </div>
 </section>
@@ -438,11 +569,11 @@ footer b{font-family:var(--fd);color:#fff}
     <div class="privacy-grid">
       <article class="privacy-card">
         <h3>Privacy policy</h3>
-        <p>Booking details entered in this website are used only to prepare a WhatsApp request. They are sent when you choose “Send request on WhatsApp” and are then handled by WhatsApp/Meta according to its privacy terms. Do not include sensitive information. Owner room inventory is stored on the hotel server; consent choices are stored only in this browser.</p>
+        <p>Booking details entered in this website are used only to prepare a WhatsApp request. They are sent when you choose “Send request on WhatsApp” and are then handled by WhatsApp/Meta according to its privacy terms. Do not include sensitive information. Admin room inventory is stored on the hotel server; consent choices are stored only in this browser.</p>
       </article>
       <article class="privacy-card">
         <h3>Cookies policy</h3>
-        <p>This website does not set advertising or analytics cookies. It uses browser local storage only to remember your consent choice. Owner-added room inventory is stored on the hotel server. Google Maps loads only after you consent. You can clear the consent record through your browser settings.</p>
+        <p>This website does not set advertising or analytics cookies. It uses browser local storage only to remember your consent choice. Admin-added room inventory is stored on the hotel server. Google Maps loads only after you consent. You can clear the consent record through your browser settings.</p>
       </article>
       <article class="privacy-card">
         <h3>Third-party services</h3>
@@ -466,7 +597,7 @@ footer b{font-family:var(--fd);color:#fff}
 </footer>
 
 <div class="cookie-banner" id="cookie-banner" role="dialog" aria-label="Cookie and privacy choices" aria-describedby="cookie-text">
-  <p id="cookie-text">This website uses browser local storage for owner room inventory and to remember your consent choice. It does not use advertising or analytics cookies.</p>
+  <p id="cookie-text">This website uses browser local storage only to remember your consent choice. It does not use advertising or analytics cookies. Admin inventory is stored on the hotel server.</p>
   <div class="cookie-actions">
     <button class="btn fill" id="accept-cookies" type="button">Accept essential features</button>
     <button class="btn ghost" id="reject-cookies" type="button">Reject optional features</button>
@@ -512,26 +643,96 @@ footer b{font-family:var(--fd);color:#fff}
   var inventoryList=document.getElementById('inventory-list');
   var roomSelect=document.getElementById('r');
   var ownerAuthorized=false;
-  var ownerAuthHeader='';
+  var ownerLogin=document.getElementById('owner-login');
+  var ownerAdmin=document.getElementById('owner-admin');
+  var ownerLoginError=document.getElementById('owner-login-error');
+  var serverStatus=document.getElementById('server-status');
+
+  function showOwnerAdmin(authenticated){
+    ownerAuthorized=authenticated;
+    ownerLogin.hidden=authenticated;
+    ownerAdmin.hidden=!authenticated;
+    document.getElementById('admin-dashboard').hidden=!authenticated;
+    if(authenticated) refreshDashboard();
+  }
+
+  fetch('/api/admin/status',{cache:'no-store'})
+    .then(function(response){
+      if(!response.ok) throw new Error('Admin server is unavailable.');
+      return response.json();
+    })
+    .then(function(status){serverStatus.textContent='';showOwnerAdmin(status.authenticated===true);})
+    .catch(function(){
+      serverStatus.textContent='Admin server unavailable. Start the Node server with npm start.';
+      showOwnerAdmin(false);
+    });
 
   ownerToggle.addEventListener('click',function(){
-    if(!ownerAuthorized){
-      var auth='Basic '+btoa(prompt('Owner name:')+':'+prompt('Owner password:'));
-      fetch('/api/owner/status',{headers:{'Authorization':auth},cache:'no-store'})
-        .then(function(response){if(!response.ok) throw new Error('Owner authentication failed');ownerAuthHeader=auth;ownerAuthorized=true;})
-        .catch(function(){alert('Owner authentication failed. Configure and use the hotel owner credentials.');})
-        .then(function(){
-          if(ownerAuthorized){
-            var open=!ownerPanel.classList.contains('show');
-            ownerPanel.classList.toggle('show',open);
-            ownerToggle.setAttribute('aria-expanded',String(open));
-          }
-        });
-      return;
-    }
     var open=!ownerPanel.classList.contains('show');
     ownerPanel.classList.toggle('show',open);
     ownerToggle.setAttribute('aria-expanded',String(open));
+  });
+
+  ownerLogin.addEventListener('submit',function(ev){
+    ev.preventDefault();
+    ownerLoginError.textContent='';
+    var username=document.getElementById('owner-user').value;
+    var password=document.getElementById('owner-password').value;
+    fetch('/api/admin/login',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      credentials:'same-origin',
+      body:JSON.stringify({username:username,password:password})
+    }).then(function(response){
+      return response.json().then(function(body){if(!response.ok) throw new Error(body.error||'Sign-in failed');return body;});
+    }).then(function(){
+      document.getElementById('owner-password').value='';
+      showOwnerAdmin(true);
+    }).catch(function(error){ownerLoginError.textContent=error.message;});
+  });
+
+  document.getElementById('forgot-password').addEventListener('click',function(){
+    var username=prompt('Admin name:');
+    var code=prompt('One-time recovery code:');
+    var newPassword=prompt('New password (16+ characters):');
+    if(!username||!code||!newPassword) return;
+    fetch('/api/admin/recovery/reset',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({username:username,code:code,newPassword:newPassword})
+    }).then(function(response){return response.json().then(function(body){if(!response.ok) throw new Error(body.error||'Recovery failed');return body;})})
+      .then(function(){alert('Password recovered. Sign in with the new password.');})
+      .catch(function(error){ownerLoginError.textContent=error.message;});
+  });
+
+  document.getElementById('passkey-login').addEventListener('click',async function(){
+    ownerLoginError.textContent='';
+    try{
+      var options=await adminApi('/api/admin/passkeys/auth-options',{method:'POST',headers:{'Content-Type':'application/json'}});
+      options.challenge=base64UrlToBytes(options.challenge);
+      options.allowCredentials=(options.allowCredentials||[]).map(function(item){return {id:base64UrlToBytes(item.id),type:'public-key',transports:item.transports};});
+      var credential=await navigator.credentials.get({publicKey:options});
+      var payload={
+        id:credential.id,
+        rawId:bytesToBase64Url(credential.rawId),
+        type:credential.type,
+        response:{
+          authenticatorData:bytesToBase64Url(credential.response.authenticatorData),
+          clientDataJSON:bytesToBase64Url(credential.response.clientDataJSON),
+          signature:bytesToBase64Url(credential.response.signature),
+          userHandle:credential.response.userHandle?bytesToBase64Url(credential.response.userHandle):null
+        },
+        clientExtensionResults:credential.getClientExtensionResults()
+      };
+      await adminApi('/api/admin/passkeys/auth-verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      showOwnerAdmin(true);
+    }catch(error){ownerLoginError.textContent=error.message||'Passkey sign-in failed';}
+  });
+
+  document.getElementById('owner-logout').addEventListener('click',function(){
+    fetch('/api/admin/logout',{method:'POST',credentials:'same-origin'})
+      .then(function(){showOwnerAdmin(false);})
+      .catch(function(){showOwnerAdmin(false);});
   });
 
   function loadRooms(){return window.godkaRooms||[];}
@@ -543,7 +744,7 @@ footer b{font-family:var(--fd);color:#fff}
   function syncBookingOptions(){
     var options=['Single room','Double room','Family room','Events hall enquiry'];
     loadRooms().forEach(function(room){
-      if(room.quantity>0) options.push(room.name);
+      if(room.status==='available') options.push('Room '+room.number+' · '+room.room_type);
     });
     roomSelect.textContent='';
     options.forEach(function(name){
@@ -554,12 +755,12 @@ footer b{font-family:var(--fd);color:#fff}
   }
 
   function removeRoom(id){
-    fetch('/api/rooms/'+encodeURIComponent(id),{method:'DELETE',headers:{'Authorization':ownerAuthHeader},cache:'no-store'})
+    fetch('/api/rooms/'+encodeURIComponent(id),{method:'DELETE',credentials:'same-origin',cache:'no-store'})
       .then(function(response){
         if(!response.ok) throw new Error('Room could not be removed');
         fetchRooms();
       })
-      .catch(function(){alert('Room could not be removed. Check owner credentials and try again.');});
+      .catch(function(){alert('Room could not be removed. Check admin credentials and try again.');});
   }
 
   function renderRooms(){
@@ -572,21 +773,15 @@ footer b{font-family:var(--fd);color:#fff}
       card.className='room owner-added-room';
       var top=document.createElement('div');
       top.className='top';
-      if(room.photo){
-        var photo=document.createElement('img');
-        photo.src=room.photo;
-        photo.alt=room.name+' at Godka Hotel';
-        top.appendChild(photo);
-      }
       var body=document.createElement('div');
       body.className='body';
       var title=document.createElement('h3');
-      title.textContent=room.name;
+      title.textContent='Room '+room.number+' · '+room.room_type;
       var description=document.createElement('p');
-      description.textContent=room.description+' Available: '+room.quantity;
+      description.textContent=(room.notes||'No special notes')+' · Status: '+room.status;
       var price=document.createElement('div');
       price.className='price';
-      price.appendChild(document.createTextNode(formatPrice(room.price)+' '));
+      price.appendChild(document.createTextNode(formatPrice(room.base_rate)+' '));
       var period=document.createElement('small');
       period.textContent='per night';
       price.appendChild(period);
@@ -598,9 +793,9 @@ footer b{font-family:var(--fd);color:#fff}
       item.className='inventory-item';
       var details=document.createElement('div');
       var name=document.createElement('b');
-      name.textContent=room.name;
+      name.textContent='Room '+room.number+' · '+room.room_type;
       var meta=document.createElement('small');
-      meta.textContent=formatPrice(room.price)+' · '+room.quantity+' available';
+      meta.textContent=formatPrice(room.base_rate)+' · '+room.status;
       details.appendChild(name); details.appendChild(meta);
       var remove=document.createElement('button');
       remove.type='button';
@@ -620,55 +815,281 @@ footer b{font-family:var(--fd);color:#fff}
       .catch(function(){window.godkaRooms=[];renderRooms();});
   }
 
+  function adminApi(url,options){
+    options=options||{};
+    options.credentials='same-origin';
+    return fetch(url,options).then(function(response){
+      return response.json().then(function(body){
+        if(!response.ok) throw new Error(body.error||'Request failed');
+        return body;
+      });
+    });
+  }
+
+  function base64UrlToBytes(value){
+    var base64=String(value).replace(/-/g,'+').replace(/_/g,'/');
+    var padded=base64+'='.repeat((4-base64.length%4)%4);
+    var binary=atob(padded);
+    var bytes=new Uint8Array(binary.length);
+    for(var i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+    return bytes;
+  }
+
+  function bytesToBase64Url(value){
+    var binary='';
+    var bytes=value instanceof ArrayBuffer?new Uint8Array(value):new Uint8Array(value);
+    for(var i=0;i<bytes.length;i++) binary+=String.fromCharCode(bytes[i]);
+    return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+
+  function refreshDashboard(){
+    Promise.all([
+      adminApi('/api/admin/dashboard'),
+      adminApi('/api/admin/reservations'),
+      adminApi('/api/admin/housekeeping'),
+      adminApi('/api/admin/maintenance'),
+      adminApi('/api/rooms'),
+      adminApi('/api/admin/staff'),
+      adminApi('/api/admin/templates'),
+      adminApi('/api/admin/passkeys')
+    ]).then(function(results){
+      var reports=results[0],reservations=results[1],housekeeping=results[2],maintenance=results[3],rooms=results[4],staff=results[5],templates=results[6],passkeys=results[7];
+      document.getElementById('stat-total').textContent=reports.totalRooms.count;
+      document.getElementById('stat-occupied').textContent=reports.occupancy.occupied;
+      document.getElementById('stat-reservations').textContent=reservations.length;
+
+      var reservationRows=document.getElementById('reservation-list');
+      reservationRows.textContent='';
+      reservations.forEach(function(item){
+        var row=document.createElement('tr');
+        [item.reference,item.guest_name,item.room_number||'Unassigned',item.check_in+' → '+item.check_out,item.status].forEach(function(value){
+          var cell=document.createElement('td');cell.textContent=value||'';row.appendChild(cell);
+        });
+        var action=document.createElement('td');
+        ['checked_in','checked_out','cancelled'].forEach(function(status){
+          var label=status==='checked_in'?'Check in':status==='checked_out'?'Check out':'Cancel';
+          var button=document.createElement('button');
+          button.type='button';button.className='remove-room';button.textContent=label;
+          button.addEventListener('click',function(){
+            adminApi('/api/admin/reservations/'+item.id+'/status',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:status})})
+              .then(refreshDashboard).catch(function(error){alert(error.message)});
+          });
+          action.appendChild(button);action.appendChild(document.createTextNode(' '));
+        });
+
+        row.appendChild(action);
+        reservationRows.appendChild(row);
+      });
+
+      var housekeepingRows=document.getElementById('housekeeping-list');
+      housekeepingRows.textContent='';
+      housekeeping.forEach(function(item){
+        var row=document.createElement('tr');
+        var cells=[item.number,item.status,item.inspection_status,item.assigned_to||'Unassigned'];
+        cells.forEach(function(value){var cell=document.createElement('td');cell.textContent=value||'';row.appendChild(cell)});
+        var action=document.createElement('td');
+        var clean=document.createElement('button');
+        clean.type='button';clean.className='remove-room';clean.textContent='Mark clean';
+        clean.addEventListener('click',function(){
+          adminApi('/api/admin/housekeeping/'+item.room_id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({status:'clean',inspection_status:'passed',assigned_to:item.assigned_to||'Admin'})})
+            .then(refreshDashboard).catch(function(error){alert(error.message)});
+        });
+        action.appendChild(clean);row.appendChild(action);housekeepingRows.appendChild(row);
+      });
+
+      var maintenanceRows=document.getElementById('maintenance-list');
+      maintenanceRows.textContent='';
+      maintenance.forEach(function(item){
+        var row=document.createElement('tr');
+        [item.number||'General',item.title,item.status].forEach(function(value){var cell=document.createElement('td');cell.textContent=value||'';row.appendChild(cell)});
+        var action=document.createElement('td');
+        if(item.status!=='closed'){
+          var close=document.createElement('button');close.type='button';close.className='remove-room';close.textContent='Close';
+          close.addEventListener('click',function(){adminApi('/api/admin/maintenance/'+item.id+'/close',{method:'PATCH'}).then(refreshDashboard)});
+          action.appendChild(close);
+        }
+        row.appendChild(action);maintenanceRows.appendChild(row);
+      });
+
+      var auditRows=document.getElementById('audit-list');
+      auditRows.textContent='';
+      reports.audit.forEach(function(item){var row=document.createElement('tr');[item.created_at,item.actor,item.action,item.details].forEach(function(value){var cell=document.createElement('td');cell.textContent=value||'';row.appendChild(cell)});auditRows.appendChild(row)});
+
+      var staffRows=document.getElementById('staff-list');
+      staffRows.textContent='';
+      staff.forEach(function(item){
+        var row=document.createElement('tr');
+        [item.name,item.username,item.role,item.active?'Active':'Inactive'].forEach(function(value){var cell=document.createElement('td');cell.textContent=value||'';row.appendChild(cell)});
+        var action=document.createElement('td');
+        var toggle=document.createElement('button');
+        toggle.type='button';toggle.className='remove-room';toggle.textContent=item.active?'Deactivate':'Activate';
+        toggle.addEventListener('click',function(){
+          adminApi('/api/admin/staff/'+item.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({active:item.active?false:true})})
+            .then(refreshDashboard).catch(function(error){alert(error.message)});
+        });
+        action.appendChild(toggle);row.appendChild(action);staffRows.appendChild(row);
+      });
+
+      var templateRows=document.getElementById('template-list');
+      templateRows.textContent='';
+      templates.forEach(function(item){
+        var row=document.createElement('tr');
+        [item.name,item.channel].forEach(function(value){var cell=document.createElement('td');cell.textContent=value||'';row.appendChild(cell)});
+        var action=document.createElement('td');
+        var edit=document.createElement('button');
+        edit.type='button';edit.className='remove-room';edit.textContent='Edit';
+        edit.addEventListener('click',function(){
+          var body=prompt('Template body:',item.body);
+          if(body!==null){
+            adminApi('/api/admin/templates/'+item.id,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:item.name,channel:item.channel,subject:item.subject,body:body})})
+              .then(refreshDashboard).catch(function(error){alert(error.message)});
+          }
+        });
+        action.appendChild(edit);row.appendChild(action);templateRows.appendChild(row);
+      });
+
+      var passkeyRows=document.getElementById('passkey-list');
+      passkeyRows.textContent='';
+      passkeys.forEach(function(item){
+        var row=document.createElement('tr');
+        [item.name,item.created_at].forEach(function(value){var cell=document.createElement('td');cell.textContent=value||'';row.appendChild(cell)});
+        var action=document.createElement('td');
+        var remove=document.createElement('button');
+        remove.type='button';remove.className='remove-room';remove.textContent='Remove';
+        remove.addEventListener('click',function(){
+          adminApi('/api/admin/passkeys/'+encodeURIComponent(item.id),{method:'DELETE'}).then(refreshDashboard).catch(function(error){alert(error.message)});
+        });
+        action.appendChild(remove);row.appendChild(action);passkeyRows.appendChild(row);
+      });
+
+      var reservationRoom=document.getElementById('reservation-room');
+      var maintenanceRoom=document.getElementById('maintenance-room');
+      reservationRoom.textContent='';maintenanceRoom.textContent='';
+      var unassigned=document.createElement('option');unassigned.value='';unassigned.textContent='Unassigned';reservationRoom.appendChild(unassigned);maintenanceRoom.appendChild(unassigned.cloneNode(true));
+      rooms.forEach(function(room){
+        var option=document.createElement('option');option.value=room.id;option.textContent='Room '+room.number+' · '+room.room_type;reservationRoom.appendChild(option);
+        maintenanceRoom.appendChild(option.cloneNode(true));
+      });
+    }).catch(function(error){console.error(error.message)});
+  }
+
+  document.getElementById('reservation-form').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var data={
+      guest_name:document.getElementById('reservation-name').value.trim(),
+      phone:document.getElementById('reservation-phone').value.trim(),
+      email:document.getElementById('reservation-email').value.trim(),
+      id_number:document.getElementById('reservation-id').value.trim(),
+      address:document.getElementById('reservation-address').value.trim(),
+      source:document.getElementById('reservation-source').value,
+      room_id:Number(document.getElementById('reservation-room').value)||null,
+      check_in:document.getElementById('reservation-in').value,
+      check_out:document.getElementById('reservation-out').value,
+      adults:Number(document.getElementById('reservation-adults').value)||1,
+      children:Number(document.getElementById('reservation-children').value)||0
+    };
+    adminApi('/api/admin/reservations',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+      .then(function(){document.getElementById('reservation-form').reset();refreshDashboard();})
+      .catch(function(error){alert(error.message)});
+  });
+
+  document.getElementById('staff-form').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var data={
+      name:document.getElementById('staff-name').value.trim(),
+      username:document.getElementById('staff-username').value.trim(),
+      role:document.getElementById('staff-role').value
+    };
+    adminApi('/api/admin/staff',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+      .then(function(){document.getElementById('staff-form').reset();refreshDashboard();})
+      .catch(function(error){alert(error.message)});
+  });
+
+  document.getElementById('password-change-form').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var currentPassword=document.getElementById('current-password').value;
+    var newPassword=document.getElementById('new-password').value;
+    adminApi('/api/admin/password/change',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({currentPassword:currentPassword,newPassword:newPassword})})
+      .then(function(){
+        alert('Password changed. Please sign in again.');
+        showOwnerAdmin(false);
+        document.getElementById('password-change-form').reset();
+      }).catch(function(error){alert(error.message)});
+  });
+
+  document.getElementById('generate-recovery').addEventListener('click',function(){
+    adminApi('/api/admin/recovery/generate',{method:'POST',headers:{'Content-Type':'application/json'}})
+      .then(function(result){
+        prompt('SAVE THIS ONE-TIME RECOVERY CODE:',result.code);
+      }).catch(function(error){alert(error.message)});
+  });
+
+  document.getElementById('add-passkey').addEventListener('click',async function(){
+    try{
+      var options=await adminApi('/api/admin/passkeys/options',{method:'POST',headers:{'Content-Type':'application/json'}});
+      options.challenge=base64UrlToBytes(options.challenge);
+      options.user.id=base64UrlToBytes(options.user.id);
+      options.excludeCredentials=(options.excludeCredentials||[]).map(function(item){return {id:base64UrlToBytes(item.id),type:'public-key',transports:item.transports};});
+      var credential=await navigator.credentials.create({publicKey:options});
+      var payload={
+        id:credential.id,
+        rawId:bytesToBase64Url(credential.rawId),
+        type:credential.type,
+        response:{
+          attestationObject:bytesToBase64Url(credential.response.attestationObject),
+          clientDataJSON:bytesToBase64Url(credential.response.clientDataJSON),
+          transports:credential.response.getTransports?credential.response.getTransports():[]
+        },
+        clientExtensionResults:credential.getClientExtensionResults(),
+        name:'Admin biometric passkey'
+      };
+      await adminApi('/api/admin/passkeys/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+      alert('Passkey registered.');
+      refreshDashboard();
+    }catch(error){alert(error.message||'Passkey registration failed');}
+  });
+
+  document.getElementById('maintenance-form').addEventListener('submit',function(ev){
+    ev.preventDefault();
+    var data={
+      title:document.getElementById('maintenance-title').value.trim(),
+      description:document.getElementById('maintenance-description').value.trim(),
+      room_id:Number(document.getElementById('maintenance-room').value)||null,
+      priority:document.getElementById('maintenance-priority').value
+    };
+    adminApi('/api/admin/maintenance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+      .then(function(){document.getElementById('maintenance-form').reset();refreshDashboard();})
+      .catch(function(error){alert(error.message)});
+  });
+
   roomForm.addEventListener('submit',function(ev){
     ev.preventDefault();
     var name=document.getElementById('room-name').value.trim();
-    var price=Number(document.getElementById('room-price').value);
-    var quantity=Number(document.getElementById('room-quantity').value);
+    var roomType=Number(document.getElementById('room-type').value);
+    var floor=document.getElementById('room-floor').value.trim();
+    var status=document.getElementById('room-status').value;
     var description=document.getElementById('room-description').value.trim();
-    var photoFile=document.getElementById('room-photo').files[0];
-    if(!name||!description||price<1||quantity<1) return;
-    if(photoFile){
-      var allowedTypes=['image/jpeg','image/png','image/webp'];
-      if(allowedTypes.indexOf(photoFile.type)===-1){
-        alert('Choose a JPG, PNG or WebP image.');
-        return;
-      }
-      if(photoFile.size>2*1024*1024){
-        alert('The photo must be smaller than 2 MB.');
-        return;
-      }
-    }
-
-    function addRoom(photo){
-      var room={
-        name:name,
-        price:price,
-        quantity:quantity,
-        description:description,
-        photo:photo||''
-      };
-      fetch('/api/rooms',{
-        method:'POST',
-        headers:{'Content-Type':'application/json','Authorization':ownerAuthHeader},
-        body:JSON.stringify(room),
-        cache:'no-store'
-      }).then(function(response){
-        if(!response.ok) throw new Error('Room could not be saved');
-        roomForm.reset();
-        document.getElementById('room-quantity').value='1';
-        fetchRooms();
-        roomList.scrollIntoView({behavior:'smooth',block:'start'});
-      }).catch(function(){alert('Room could not be saved. Check owner credentials and try again.');});
-    }
-
-    if(photoFile){
-      var reader=new FileReader();
-      reader.onload=function(){addRoom(reader.result)};
-      reader.readAsDataURL(photoFile);
-    }else{
-      addRoom('');
-    }
+    if(!name||!roomType) return;
+    var room={
+      number:name,
+      room_type_id:roomType,
+      floor:floor,
+      status:status,
+      description:description
+    };
+    fetch('/api/rooms',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      credentials:'same-origin',
+      body:JSON.stringify(room),
+      cache:'no-store'
+    }).then(function(response){
+      return response.json().then(function(body){if(!response.ok) throw new Error(body.error||'Room could not be saved');return body;});
+    }).then(function(){
+      roomForm.reset();
+      fetchRooms();
+      roomList.scrollIntoView({behavior:'smooth',block:'start'});
+    }).catch(function(error){alert(error.message);});
   });
 
   fetchRooms();
@@ -685,6 +1106,29 @@ footer b{font-family:var(--fd);color:#fff}
     if(!document.getElementById('booking-consent').checked){e.textContent='Confirm that you consent to sharing the booking details.';return}
     var nights=Math.round((new Date(b)-new Date(a))/864e5);
     var r=document.getElementById('r').value, g=document.getElementById('g').value;
+    fetch('/api/public/reservations',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        guest_name:n,
+        phone:'',
+        email:'',
+        room_id:null,
+        check_in:a,
+        check_out:b,
+        adults:Number(g)||1,
+        children:0,
+        source:'website',
+        notes:'Requested room: '+r
+      })
+    }).then(function(response){
+      return response.json().then(function(body){if(!response.ok) throw new Error(body.error||'Reservation could not be submitted');return body;});
+    }).then(function(body){
+      m.textContent='Thank you, '+n+'. Your request '+(body.reference?'(' + body.reference + ') ':'')+'is recorded and ready for confirmation.';
+      m.className='msg show';
+    }).catch(function(error){
+      e.textContent=error.message;
+    });
     var summary='Hello Godka Hotel, I would like to make a booking request.\nName: '+n+'\nRoom: '+r+'\nGuests: '+g+'\nCheck-in: '+a+'\nCheck-out: '+b+'\nDuration: '+nights+' night'+(nights>1?'s':'');
     m.textContent='Thank you, '+n+'. Your request is ready. Call or email the hotel to confirm availability.';
     m.className='msg show';
