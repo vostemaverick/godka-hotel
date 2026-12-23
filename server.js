@@ -787,18 +787,20 @@ const server = http.createServer(async (request, response) => {
     return;
   }
 
-  const relative = url.pathname === '/' ? 'godka.html' : url.pathname.replace(/^\/+/, '');
-  const file = path.normalize(path.join(root, relative));
-  if (/\.(sqlite|sqlite-wal|sqlite-shm)$/i.test(file)) {
-    response.writeHead(403);
-    response.end('Forbidden');
+  // Only the website page and the images beside it are public.
+  let requested;
+  try {
+    requested = url.pathname === '/' ? 'godka.html' : decodeURIComponent(url.pathname.slice(1));
+  } catch (error) {
+    requested = '';
+  }
+  const isImage = /^[^/\\\0]+\.(webp|jpe?g|png)$/i.test(requested);
+  if (requested !== 'godka.html' && !isImage) {
+    response.writeHead(404);
+    response.end('Not found');
     return;
   }
-  if (!file.startsWith(root + path.sep)) {
-    response.writeHead(403);
-    response.end('Forbidden');
-    return;
-  }
+  const file = path.join(root, requested);
   fs.readFile(file, (error, content) => {
     if (error) {
       response.writeHead(404);
