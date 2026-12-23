@@ -199,6 +199,11 @@ function randomRecoveryCode() {
 const server = http.createServer(async (request, response) => {
   const url = new URL(request.url, 'http://localhost');
 
+  if (request.method === 'GET' && url.pathname === '/health') {
+    sendJson(response, 200, { status: 'ok' });
+    return;
+  }
+
   if (request.method === 'POST' && url.pathname === '/api/admin/login') {
     if (!adminUser) {
       sendJson(response, 503, { error: 'Secure admin credentials are not configured.' });
@@ -813,7 +818,7 @@ const server = http.createServer(async (request, response) => {
 });
 
 const port = Number(process.env.PORT) || 3000;
-server.listen(port, () => {
+server.listen(port, '0.0.0.0', () => {
   console.log(`Godka site running on http://localhost:${port}`);
   console.log(adminUser && (persistedPassword || adminPassword)
     ? 'Admin credentials are configured.'
