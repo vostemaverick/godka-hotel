@@ -1,6 +1,6 @@
 # Godka Hotel management system
 
-Run the hotel website with:
+Run the hotel website locally with:
 
 ```powershell
 $env:GODKA_ADMIN_USER="admin"
@@ -8,7 +8,7 @@ $env:GODKA_ADMIN_PASSWORD="use-a-long-random-password-with-16-plus-characters"
 npm start
 ```
 
-The SQLite database is created automatically as `godka-hotel.sqlite`.
+With no database environment variables set, a local SQLite-compatible database is created as `godka-hotel.sqlite`. For Vercel, set `TURSO_DATABASE_URL` and `TURSO_AUTH_TOKEN` to a hosted Turso/libSQL database.
 
 Included modules:
 
@@ -30,14 +30,14 @@ The admin can change the password from the dashboard or recover it with a one-ti
 
 ## Deployment
 
-This project is a standalone Node.js server. It does not use Nuxt or Next.js.
+This project is a standalone Node.js server with a Vercel-compatible `/api/index` handler. It does not use Nuxt or Next.js.
 
-Use these deployment commands:
+For Vercel, use:
 
 ```text
-Build: npm run build
-Start: npm start
-Port: provided through the PORT environment variable
+Framework preset: Other
+Build command: npm run build
+Output directory: leave empty
 ```
 
-Set `GODKA_ADMIN_USER` and `GODKA_ADMIN_PASSWORD` as deployment environment variables. Mount persistent storage for `godka-hotel.sqlite` if the host supports it; otherwise each deployment may start with a fresh database.
+Set `GODKA_ADMIN_USER`, `GODKA_ADMIN_PASSWORD`, `TURSO_DATABASE_URL`, and `TURSO_AUTH_TOKEN` in Vercel environment variables. Database backups require a dedicated server because Vercel functions do not provide persistent local files.

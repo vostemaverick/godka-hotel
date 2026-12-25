@@ -11,12 +11,11 @@ const {
 } = require('@simplewebauthn/server');
 
 const root = __dirname;
-const roomsFile = path.join(root, 'rooms.json');
-let adminUser = process.env.GODKA_ADMIN_USER || hotelDb.getSetting('admin_username') || '';
-if (process.env.GODKA_ADMIN_USER) hotelDb.setSetting('admin_username', process.env.GODKA_ADMIN_USER);
+let adminUser = process.env.GODKA_ADMIN_USER || '';
 let adminPassword = process.env.GODKA_ADMIN_PASSWORD || '';
-const persistedPassword = hotelDb.getSetting('admin_password_hash');
-if (persistedPassword) adminPassword = persistedPassword;
+let persistedPassword = '';
+let initializedConfig = false;
+let initializationPromise = null;
 const sessions = new Map();
 const loginAttempts = new Map();
 const loginWindowMs = 15 * 60 * 1000;
@@ -26,11 +25,29 @@ if (adminPassword && adminPassword.length < 16) {
   if (!persistedPassword) console.error('GODKA_ADMIN_PASSWORD must contain at least 16 characters.');
 }
 
-if (!adminUser || (!persistedPassword && !adminPassword)) {
-  console.error('Admin portal setup required: set GODKA_ADMIN_USER and GODKA_ADMIN_PASSWORD before npm start.');
+async function initializeConfig() {
+  if (initializedConfig) return;
+  if (!initializationPromise) {
+    initializationPromise = (async () => {
+      const persistedUser = await hotelDb.getSetting('admin_username');
+      const storedPassword = await hotelDb.getSetting('admin_password_hash');
+      if (!adminUser) adminUser = persistedUser || '';
+      persistedPassword = storedPassword || '';
+      if (persistedPassword) adminPassword = persistedPassword;
+      if (process.env.GODKA_ADMIN_USER) await hotelDb.setSetting('admin_username', process.env.GODKA_ADMIN_USER);
+      if (!persistedPassword && adminPassword) {
+        persistedPassword = hashPassword(adminPassword);
+        adminPassword = persistedPassword;
+        await hotelDb.setSetting('admin_password_hash', persistedPassword);
+      }
+      if (!adminUser || (!persistedPassword && !adminPassword)) {
+        console.error('Admin portal setup required: set GODKA_ADMIN_USER and GODKA_ADMIN_PASSWORD before npm start.');
+      }
+      initializedConfig = true;
+    })();
+  }
+  await initializationPromise;
 }
-
-if (!fs.existsSync(roomsFile)) fs.writeFileSync(roomsFile, '[]');
 
 function sendJson(response, status, value) {
   response.writeHead(status, {
@@ -42,19 +59,6 @@ function sendJson(response, status, value) {
     'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; frame-src https://www.google.com; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self'; base-uri 'self'; form-action 'none'"
   });
   response.end(JSON.stringify(value));
-}
-
-function readRooms() {
-  try {
-    const rooms = JSON.parse(fs.readFileSync(roomsFile, 'utf8'));
-    return Array.isArray(rooms) ? rooms : [];
-  } catch (error) {
-    return [];
-  }
-}
-
-function writeRooms(rooms) {
-  fs.writeFileSync(roomsFile, JSON.stringify(rooms, null, 2));
 }
 
 function clientIp(request) {
@@ -133,8 +137,6 @@ function verifyPassword(password, stored) {
   }
 }
 
-if (!persistedPassword && adminPassword) hotelDb.setSetting('admin_password_hash', hashPassword(adminPassword));
-
 function hasValidOrigin(request) {
   if (!request.headers.origin) return true;
   try {
@@ -196,7 +198,8 @@ function randomRecoveryCode() {
   return Array.from(crypto.randomBytes(12)).map(value => value.toString(16).padStart(2, '0')).join('');
 }
 
-const server = http.createServer(async (request, response) => {
+const handler = async (request, response) => {
+  await initializeConfig();
   const url = new URL(request.url, 'http://localhost');
 
   if (request.method === 'GET' && url.pathname === '/health') {
@@ -221,7 +224,7 @@ const server = http.createServer(async (request, response) => {
       const credentials = await readJson(request);
       const usernameValid = typeof credentials.username === 'string' && safeEqual(credentials.username, adminUser);
       const passwordValid = typeof credentials.password === 'string' &&
-        verifyPassword(credentials.password, hotelDb.getSetting('admin_password_hash') || adminPassword);
+        verifyPassword(credentials.password, await hotelDb.getSetting('admin_password_hash') || adminPassword);
       if (!usernameValid || !passwordValid) {
         recordFailedLogin(request);
         sendJson(response, 401, { error: 'Invalid admin credentials.' });
@@ -275,7 +278,7 @@ const server = http.createServer(async (request, response) => {
         sendJson(response, 400, { error: 'Current and new passwords are required.' });
         return;
       }
-      const stored = hotelDb.getSetting('admin_password_hash') || adminPassword;
+      const stored = await hotelDb.getSetting('admin_password_hash') || adminPassword;
       if (!verifyPassword(data.currentPassword, stored)) {
         recordFailedLogin(request);
         sendJson(response, 401, { error: 'Current password is incorrect.' });
@@ -285,8 +288,8 @@ const server = http.createServer(async (request, response) => {
         sendJson(response, 400, { error: 'New password must contain at least 16 characters.' });
         return;
       }
-      hotelDb.setSetting('admin_password_hash', hashPassword(data.newPassword));
-      adminPassword = hotelDb.getSetting('admin_password_hash');
+      await hotelDb.setSetting('admin_password_hash', hashPassword(data.newPassword));
+      adminPassword = await hotelDb.getSetting('admin_password_hash');
       for (const [token, session] of sessions) sessions.delete(token);
       sendJson(response, 200, { changed: true, signedOut: true });
     } catch (error) {
@@ -298,7 +301,7 @@ const server = http.createServer(async (request, response) => {
   if (request.method === 'POST' && url.pathname === '/api/admin/recovery/generate') {
     if (!requireAdmin(request, response)) return;
     const code = randomRecoveryCode();
-    hotelDb.setSetting('admin_recovery_hash', hashPassword(code));
+    await hotelDb.setSetting('admin_recovery_hash', hashPassword(code));
     sendJson(response, 200, { code, warning: 'Save this code now. It can only be used once.' });
     return;
   }
@@ -319,7 +322,7 @@ const server = http.createServer(async (request, response) => {
         sendJson(response, 401, { error: 'Recovery details are invalid.' });
         return;
       }
-      const recoveryHash = hotelDb.getSetting('admin_recovery_hash');
+      const recoveryHash = await hotelDb.getSetting('admin_recovery_hash');
       if (!recoveryHash || typeof data.code !== 'string' || !verifyPassword(data.code.trim(), recoveryHash)) {
         recordFailedLogin(request);
         sendJson(response, 401, { error: 'Recovery code is invalid.' });
@@ -329,9 +332,9 @@ const server = http.createServer(async (request, response) => {
         sendJson(response, 400, { error: 'New password must contain at least 16 characters.' });
         return;
       }
-      hotelDb.setSetting('admin_password_hash', hashPassword(data.newPassword));
-      hotelDb.setSetting('admin_recovery_hash', '');
-      adminPassword = hotelDb.getSetting('admin_password_hash');
+      await hotelDb.setSetting('admin_password_hash', hashPassword(data.newPassword));
+      await hotelDb.setSetting('admin_recovery_hash', '');
+      adminPassword = await hotelDb.getSetting('admin_password_hash');
       for (const [token, session] of sessions) sessions.delete(token);
       clearFailedLogins(request);
       sendJson(response, 200, { reset: true });
@@ -343,7 +346,7 @@ const server = http.createServer(async (request, response) => {
 
     if (request.method === 'GET' && url.pathname === '/api/admin/passkeys') {
       if (!requireAdmin(request, response)) return;
-      sendJson(response, 200, hotelDb.listPasskeys());
+      sendJson(response, 200, await hotelDb.listPasskeys());
       return;
     }
 
@@ -398,7 +401,7 @@ const server = http.createServer(async (request, response) => {
         const info = verification.registrationInfo;
         const credentialInfo = info.credential || info;
         const publicKey = credentialInfo.publicKey;
-        hotelDb.savePasskey({
+        await hotelDb.savePasskey({
           id: credential.id,
           name: credential.name || 'Admin passkey',
           publicKey: Buffer.from(publicKey).toString('base64'),
@@ -415,7 +418,7 @@ const server = http.createServer(async (request, response) => {
 
     if (request.method === 'DELETE' && /^\/api\/admin\/passkeys\/[^/]+$/.test(url.pathname)) {
       if (!requireAdmin(request, response)) return;
-      hotelDb.deletePasskey(decodeURIComponent(url.pathname.split('/').pop()));
+      await hotelDb.deletePasskey(decodeURIComponent(url.pathname.split('/').pop()));
       sendJson(response, 200, { removed: true });
       return;
     }
@@ -426,7 +429,7 @@ const server = http.createServer(async (request, response) => {
         const options = await generateAuthenticationOptions({
           rpID,
           userVerification: 'preferred',
-          allowCredentials: hotelDb.listPasskeys().map(item => ({
+          allowCredentials: (await hotelDb.listPasskeys()).map(item => ({
             id: item.id,
             transports: (typeof item.transports === 'string' ? JSON.parse(item.transports || '[]') : item.transports)
           }))
@@ -454,7 +457,7 @@ const server = http.createServer(async (request, response) => {
           sendJson(response, 400, { error: 'Passkey sign-in session expired.' });
           return;
         }
-        const credential = hotelDb.getPasskey(responseCredential.id);
+        const credential = await hotelDb.getPasskey(responseCredential.id);
         if (!credential) {
           sendJson(response, 401, { error: 'Passkey is not registered.' });
           return;
@@ -477,7 +480,7 @@ const server = http.createServer(async (request, response) => {
           sendJson(response, 401, { error: 'Passkey sign-in failed.' });
           return;
         }
-        hotelDb.updatePasskeyCounter(credential.id, verification.authenticationInfo.newCounter);
+        await hotelDb.updatePasskeyCounter(credential.id, verification.authenticationInfo.newCounter);
         webAuthnChallenges.delete(challenge);
         clearFailedLogins(request);
         const token = crypto.randomBytes(32).toString('hex');
@@ -498,18 +501,18 @@ const server = http.createServer(async (request, response) => {
     }
 
   if (request.method === 'GET' && url.pathname === '/api/rooms') {
-    sendJson(response, 200, hotelDb.listRooms());
+    sendJson(response, 200, await hotelDb.listRooms());
     return;
   }
 
   if (request.method === 'GET' && url.pathname === '/api/room-types') {
-    sendJson(response, 200, hotelDb.getRoomTypes());
+    sendJson(response, 200, await hotelDb.getRoomTypes());
     return;
   }
 
   if (request.method === 'GET' && url.pathname === '/api/admin/dashboard') {
     if (!requireAdmin(request, response)) return;
-    sendJson(response, 200, hotelDb.reports());
+    sendJson(response, 200, await hotelDb.reports());
     return;
   }
 
@@ -526,8 +529,8 @@ const server = http.createServer(async (request, response) => {
       }
       data.status = 'confirmed';
       data.source = 'website';
-      const id = hotelDb.createReservation(data);
-      const reservation = hotelDb.listReservations().find(item => item.id === id);
+      const id = await hotelDb.createReservation(data);
+      const reservation = (await hotelDb.listReservations()).find(item => item.id === id);
       sendJson(response, 201, { reference: reservation.reference, status: reservation.status });
     } catch (error) {
       sendJson(response, 400, { error: error.message });
@@ -537,7 +540,7 @@ const server = http.createServer(async (request, response) => {
 
   if (request.method === 'GET' && url.pathname === '/api/admin/reservations') {
     if (!requireAdmin(request, response)) return;
-    sendJson(response, 200, hotelDb.listReservations(url.searchParams.get('status') || null));
+    sendJson(response, 200, await hotelDb.listReservations(url.searchParams.get('status') || null));
     return;
   }
 
@@ -553,8 +556,8 @@ const server = http.createServer(async (request, response) => {
         sendJson(response, 400, { error: 'Check-out must be after check-in.' });
         return;
       }
-      const id = hotelDb.createReservation(data);
-      sendJson(response, 201, { id, reservation: hotelDb.listReservations().find(item => item.id === id) });
+      const id = await hotelDb.createReservation(data);
+      sendJson(response, 201, { id, reservation: (await hotelDb.listReservations()).find(item => item.id === id) });
     } catch (error) {
       sendJson(response, 400, { error: error.message });
     }
@@ -566,7 +569,7 @@ const server = http.createServer(async (request, response) => {
     try {
       const id = Number(url.pathname.split('/')[4]);
       const data = await readJson(request);
-      hotelDb.updateReservationStatus(id, data.status);
+      await hotelDb.updateReservationStatus(id, data.status);
       sendJson(response, 200, { updated: true });
     } catch (error) {
       sendJson(response, 400, { error: error.message });
@@ -576,7 +579,7 @@ const server = http.createServer(async (request, response) => {
 
   if (request.method === 'GET' && url.pathname === '/api/admin/guests') {
     if (!requireAdmin(request, response)) return;
-    sendJson(response, 200, hotelDb.listGuests());
+    sendJson(response, 200, await hotelDb.listGuests());
     return;
   }
 
@@ -584,7 +587,7 @@ const server = http.createServer(async (request, response) => {
     if (!requireAdmin(request, response)) return;
     try {
       const id = Number(url.pathname.split('/').pop());
-      hotelDb.updateGuest(id, await readJson(request));
+      await hotelDb.updateGuest(id, await readJson(request));
       sendJson(response, 200, { updated: true });
     } catch (error) {
       sendJson(response, 400, { error: error.message });
@@ -594,14 +597,14 @@ const server = http.createServer(async (request, response) => {
 
   if (request.method === 'GET' && url.pathname === '/api/admin/staff') {
     if (!requireAdmin(request, response)) return;
-    sendJson(response, 200, hotelDb.listStaff());
+    sendJson(response, 200, await hotelDb.listStaff());
     return;
   }
 
   if (request.method === 'POST' && url.pathname === '/api/admin/staff') {
     if (!requireAdmin(request, response)) return;
     try {
-      hotelDb.createStaff(await readJson(request));
+      await hotelDb.createStaff(await readJson(request));
       sendJson(response, 201, { created: true });
     } catch (error) {
       sendJson(response, 400, { error: error.message });
@@ -614,7 +617,7 @@ const server = http.createServer(async (request, response) => {
     try {
       const id = Number(url.pathname.split('/').pop());
       const data = await readJson(request);
-      hotelDb.setStaffActive(id, data.active !== false);
+      await hotelDb.setStaffActive(id, data.active !== false);
       sendJson(response, 200, { updated: true });
     } catch (error) {
       sendJson(response, 400, { error: error.message });
@@ -624,7 +627,7 @@ const server = http.createServer(async (request, response) => {
 
   if (request.method === 'GET' && url.pathname === '/api/admin/templates') {
     if (!requireAdmin(request, response)) return;
-    sendJson(response, 200, hotelDb.listTemplates());
+    sendJson(response, 200, await hotelDb.listTemplates());
     return;
   }
 
@@ -632,7 +635,7 @@ const server = http.createServer(async (request, response) => {
     if (!requireAdmin(request, response)) return;
     try {
       const id = Number(url.pathname.split('/').pop());
-      hotelDb.updateTemplate(id, await readJson(request));
+      await hotelDb.updateTemplate(id, await readJson(request));
       sendJson(response, 200, { updated: true });
     } catch (error) {
       sendJson(response, 400, { error: error.message });
@@ -643,7 +646,7 @@ const server = http.createServer(async (request, response) => {
   if (request.method === 'GET' && /^\/api\/admin\/export\/(reservations|guests|rooms|maintenance|housekeeping)$/.test(url.pathname)) {
     if (!requireAdmin(request, response)) return;
     const type = url.pathname.split('/').pop();
-    const rows = hotelDb.listExportRows(type);
+    const rows = await hotelDb.listExportRows(type);
     const keys = rows.length ? Object.keys(rows[0]) : ['No data'];
     const escapeCsv = value => '"' + String(value == null ? '' : value).replace(/"/g,'""') + '"';
     const csv = [keys.map(escapeCsv).join(','), ...rows.map(row => keys.map(key => escapeCsv(row[key])).join(','))].join('\r\n');
@@ -659,39 +662,13 @@ const server = http.createServer(async (request, response) => {
 
   if (request.method === 'GET' && url.pathname === '/api/admin/backup') {
     if (!requireAdmin(request, response)) return;
-    const databasePath = path.join(root, 'godka-hotel.sqlite');
-    try {
-      const backupDb = require('better-sqlite3')(databasePath);
-      backupDb.pragma('wal_checkpoint(PASSIVE)');
-      backupDb.close();
-    } catch (error) {}
-    fs.copyFile(databasePath, databasePath + '.download', error => {
-      if (error) {
-        sendJson(response, 500, { error: 'Backup could not be created.' });
-        return;
-      }
-      response.download = false;
-      fs.readFile(databasePath + '.download', (readError, content) => {
-        fs.unlink(databasePath + '.download', () => {});
-        if (readError) {
-          sendJson(response, 500, { error: 'Backup could not be read.' });
-          return;
-        }
-        response.writeHead(200, {
-          'Content-Type': 'application/vnd.sqlite3',
-          'Content-Disposition': 'attachment; filename="godka-hotel-backup.sqlite"',
-          'Cache-Control': 'no-store',
-          'X-Content-Type-Options': 'nosniff'
-        });
-        response.end(content);
-      });
-    });
+    sendJson(response, 501, { error: 'Database backups require a dedicated server deployment.' });
     return;
   }
 
   if (request.method === 'GET' && url.pathname === '/api/admin/housekeeping') {
     if (!requireAdmin(request, response)) return;
-    sendJson(response, 200, hotelDb.listHousekeeping());
+    sendJson(response, 200, await hotelDb.listHousekeeping());
     return;
   }
 
@@ -699,7 +676,7 @@ const server = http.createServer(async (request, response) => {
     if (!requireAdmin(request, response)) return;
     try {
       const roomId = Number(url.pathname.split('/').pop());
-      hotelDb.updateHousekeeping(roomId, await readJson(request));
+      await hotelDb.updateHousekeeping(roomId, await readJson(request));
       sendJson(response, 200, { updated: true });
     } catch (error) {
       sendJson(response, 400, { error: error.message });
@@ -709,7 +686,7 @@ const server = http.createServer(async (request, response) => {
 
   if (request.method === 'GET' && url.pathname === '/api/admin/maintenance') {
     if (!requireAdmin(request, response)) return;
-    sendJson(response, 200, hotelDb.listMaintenance(url.searchParams.get('status')));
+    sendJson(response, 200, await hotelDb.listMaintenance(url.searchParams.get('status')));
     return;
   }
 
@@ -718,7 +695,7 @@ const server = http.createServer(async (request, response) => {
     try {
       const data = await readJson(request);
       if (!data.title) throw new Error('Maintenance title is required.');
-      hotelDb.createMaintenance(data);
+      await hotelDb.createMaintenance(data);
       sendJson(response, 201, { created: true });
     } catch (error) {
       sendJson(response, 400, { error: error.message });
@@ -729,7 +706,7 @@ const server = http.createServer(async (request, response) => {
   if (request.method === 'PATCH' && /^\/api\/admin\/maintenance\/\d+\/close$/.test(url.pathname)) {
     if (!requireAdmin(request, response)) return;
     const id = Number(url.pathname.split('/')[4]);
-    hotelDb.closeMaintenance(id);
+    await hotelDb.closeMaintenance(id);
     sendJson(response, 200, { closed: true });
     return;
   }
@@ -746,7 +723,7 @@ const server = http.createServer(async (request, response) => {
         sendJson(response, 400, { error: 'Invalid room status.' });
         return;
       }
-      const room = hotelDb.updateRoomStatus(id, data.status, data.notes);
+      const room = await hotelDb.updateRoomStatus(id, data.status, data.notes);
       sendJson(response, 200, room);
     } catch (error) {
       sendJson(response, 400, { error: error.message });
@@ -757,7 +734,7 @@ const server = http.createServer(async (request, response) => {
   if (request.method === 'POST' && url.pathname === '/api/rooms') {
     try {
       const room = await readJson(request);
-      const saved = hotelDb.createRoom({
+      const saved = await hotelDb.createRoom({
         number: String(room.number || room.name || '').trim(),
         room_type_id: Number(room.room_type_id),
         floor: room.floor || '',
@@ -774,7 +751,7 @@ const server = http.createServer(async (request, response) => {
   if (request.method === 'DELETE' && /^\/api\/rooms\/[^/]+$/.test(url.pathname)) {
     const id = decodeURIComponent(url.pathname.split('/').pop());
     try {
-      hotelDb.deleteRoom(Number(id));
+      await hotelDb.deleteRoom(Number(id));
       sendJson(response, 200, { removed: true });
     } catch (error) {
       sendJson(response, 400, { error: error.message });
@@ -817,12 +794,15 @@ const server = http.createServer(async (request, response) => {
     });
     response.end(content);
   });
-});
+};
 
-const port = Number(process.env.PORT) || 3000;
-server.listen(port, '0.0.0.0', () => {
-  console.log(`Godka site running on http://localhost:${port}`);
-  console.log(adminUser && (persistedPassword || adminPassword)
-    ? 'Admin credentials are configured.'
-    : 'WARNING: Admin credentials are not configured.');
-});
+if (require.main === module) {
+  const server = http.createServer(handler);
+  const port = Number(process.env.PORT) || 3000;
+  server.listen(port, '0.0.0.0', () => {
+    console.log(`Godka site running on http://localhost:${port}`);
+  });
+}
+
+module.exports = handler;
+module.exports.handler = handler;

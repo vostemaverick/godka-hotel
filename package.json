@@ -3,7 +3,8 @@
   "private": true,
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "build": "node -e \"console.log('No build step required')\""
   },
   "dependencies": {
     "@libsql/client": "^0.15.0",
